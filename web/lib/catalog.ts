@@ -9,6 +9,11 @@ const DIVISIONS_FILE = path.join(REPO_ROOT, "divisions.json");
 const TEAMS_ROOT = path.join(REPO_ROOT, "teams");
 const PACKAGES_ROOT = path.join(REPO_ROOT, "packages");
 
+let divisionsCache: Division[] | null = null;
+let agentsCache: AgentProfile[] | null = null;
+let teamsCache: TeamPackage[] | null = null;
+let skillsCache: SkillEntry[] | null = null;
+
 type FrontmatterResult = {
   metadata: Record<string, unknown>;
   body: string;
@@ -65,12 +70,13 @@ function safeRead(filePath: string): string | null {
 }
 
 export function getDivisions(): Division[] {
+  if (divisionsCache) return divisionsCache;
   if (!existsSync(DIVISIONS_FILE)) return [];
   const data = JSON.parse(readFileSync(DIVISIONS_FILE, "utf8")) as {
     divisions?: Record<string, { label?: string; icon?: string; color?: string }>;
   };
 
-  return Object.entries(data.divisions ?? {})
+  divisionsCache = Object.entries(data.divisions ?? {})
     .map(([id, item]) => ({
       id,
       label: item.label ?? id,
@@ -78,9 +84,11 @@ export function getDivisions(): Division[] {
       color: item.color ?? "#32d9e9",
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
+  return divisionsCache;
 }
 
 export function getAgents(): AgentProfile[] {
+  if (agentsCache) return agentsCache;
   const agents: AgentProfile[] = [];
 
   for (const division of getDivisions()) {
@@ -116,9 +124,10 @@ export function getAgents(): AgentProfile[] {
     }
   }
 
-  return agents.sort((a, b) =>
+  agentsCache = agents.sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
+  return agentsCache;
 }
 
 export function getAgent(divisionId: string, slug: string): AgentProfile | undefined {
@@ -126,9 +135,10 @@ export function getAgent(divisionId: string, slug: string): AgentProfile | undef
 }
 
 export function getTeams(): TeamPackage[] {
+  if (teamsCache) return teamsCache;
   if (!existsSync(TEAMS_ROOT)) return [];
 
-  return readdirSync(TEAMS_ROOT, { withFileTypes: true })
+  teamsCache = readdirSync(TEAMS_ROOT, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_") && entry.name !== "schema")
     .map((entry) => {
       const teamDirectory = path.join(TEAMS_ROOT, entry.name);
@@ -149,6 +159,7 @@ export function getTeams(): TeamPackage[] {
     })
     .filter((team): team is TeamPackage => team !== null)
     .sort((a, b) => String(a.definition.name).localeCompare(String(b.definition.name)));
+  return teamsCache;
 }
 
 export function getTeam(slug: string): TeamPackage | undefined {
@@ -157,6 +168,7 @@ export function getTeam(slug: string): TeamPackage | undefined {
 }
 
 export function getSkills(): SkillEntry[] {
+  if (skillsCache) return skillsCache;
   const skillFiles: string[] = [];
 
   function walk(currentDirectory: string): void {
@@ -171,7 +183,7 @@ export function getSkills(): SkillEntry[] {
   walk(PACKAGES_ROOT);
   walk(TEAMS_ROOT);
 
-  return skillFiles.map((filePath) => {
+  skillsCache = skillFiles.map((filePath) => {
     const markdown = safeRead(filePath) ?? "";
     const { metadata } = splitFrontmatter(markdown);
     const relativePath = path.relative(REPO_ROOT, filePath).split(path.sep).join("/");
@@ -187,6 +199,7 @@ export function getSkills(): SkillEntry[] {
       packageName,
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
+  return skillsCache;
 }
 
 export function getDirectoryStats() {
