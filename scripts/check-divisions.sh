@@ -25,9 +25,10 @@ JSON="divisions.json"
 # Top-level directories that are NOT agent divisions. Everything else at the
 # repo root that contains tracked files is treated as a division.
 # integrations/ contains generated adapters; strategy/ contains runbooks;
-# examples/ and scripts/ contain support material; teams/ contains declarative
-# team packages; web/ contains the Next.js directory. None is an agent division.
-NON_DIVISION_DIRS=(examples scripts integrations strategy teams web)
+# examples/ and scripts/ contain support material; packages/ contains capability
+# bundles; teams/ contains declarative team packages; web/ contains the Next.js
+# directory. None is an agent division.
+NON_DIVISION_DIRS=(examples scripts integrations strategy packages teams web)
 
 errors=0
 fail() { echo "ERROR $*"; errors=$((errors + 1)); }
