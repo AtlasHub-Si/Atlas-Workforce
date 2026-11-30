@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AtlasHub-Si/Atlas-Workforce/blob/main/teams/schema/team.schema.json",
+  "title": "Atlas Workforce Team",
+  "description": "Portable, declarative team package. It defines roles and guardrails but grants no runtime permissions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "teamId",
+    "name",
+    "description",
+    "mission",
+    "status",
+    "department",
+    "chiefOfStaff",
+    "members",
+    "coordination",
+    "governance",
+    "connectors",
+    "acceptance"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "teamId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 1000 },
+    "mission": { "type": "string", "minLength": 10, "maxLength": 3000 },
+    "status": { "enum": ["draft", "review", "approved", "deprecated"] },
+    "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+    "owner": { "type": "string", "maxLength": 120 },
+    "chiefOfStaff": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "maxLength": 64
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name", "title", "agentRef", "owns", "doesNotDo", "skillRefs"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 64
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+          "agentRef": {
+            "type": "string",
+            "pattern": "^(academic|design|engineering|finance|game-development|gis|healthcare|marketing|paid-media|product|project-management|research|sales|security|spatial-computing|specialized|support|testing)/[a-z0-9-]+\.md$"
+          },
+          "owns": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": { "type": "string", "minLength": 3, "maxLength": 240 }
+          },
+          "doesNotDo": {
+            "type": "array",
+            "maxItems": 12,
+            "items": { "type": "string", "minLength": 3, "maxLength": 240 }
+          },
+          "skillRefs": {
+            "type": "array",
+            "maxItems": 30,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(packages|teams)/[a-z0-9-]+/.+/SKILL\.md$"
+            }
+          }
+        }
+      }
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rooms", "workOrder"],
+      "properties": {
+        "rooms": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "name", "purpose", "defaultResponder"],
+            "properties": {
+              "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+              "purpose": { "type": "string", "minLength": 5, "maxLength": 500 },
+              "defaultResponder": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }
+            }
+          }
+        },
+        "workOrder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requiredFields", "completionEvidence"],
+          "properties": {
+            "requiredFields": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 2, "maxLength": 80 }
+            },
+            "completionEvidence": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 1000
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["autonomyLevel", "approvalRequiredFor", "routineDefault"],
+      "properties": {
+        "autonomyLevel": {
+          "enum": ["advisory", "supervised", "bounded"]
+        },
+        "approvalRequiredFor": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "external_communication",
+              "publish_or_release",
+              "spend_money",
+              "delete_or_modify_production_data",
+              "change_permissions_or_credentials",
+              "production_deployment"
+            ]
+          }
+        },
+        "routineDefault": { "const": "disabled" },
+        "notes": { "type": "string", "maxLength": 1500 }
+      }
+    },
+    "connectors": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "purpose", "optional", "userAuthorizationRequired"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "purpose": { "type": "string", "minLength": 3, "maxLength": 300 },
+          "optional": { "type": "boolean" },
+          "userAuthorizationRequired": { "const": true }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": { "type": "string", "minLength": 5, "maxLength": 500 }
+    },
+    "routines": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name", "purpose", "enabled"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+          "purpose": { "type": "string", "minLength": 5, "maxLength": 500 },
+          "enabled": { "const": false }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "type": "string", "maxLength": 50 }
+    }
+  }
+}
