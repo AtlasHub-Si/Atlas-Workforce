@@ -6,6 +6,8 @@
 
 **Portfolio status:** Core library.
 
+**Platform evolution:** The repository is being extended into the canonical Atlas Workforce library for agents, skills and team packages, with a read-only web directory. See [WORKFORCE-PLATFORM.md](WORKFORCE-PLATFORM.md), [Team Packages](teams/README.md) and [Web Directory](web/README.md). The first team package is a draft and is not deployed.
+
 Canonical reusable role and skill definitions, with planned portable Markdown/YAML team packages for AtlasBot and AtlasHQ and discovery through AtlasClub. Preserve agency-agents attribution; definitions are not installed or running agents. Adapt and test packages before distribution.
 
 > The following engineering reference is preserved for provenance. Where older naming or proposals conflict with this baseline, the [AtlasHub institutional profile](https://github.com/AtlasHub-Si) governs product scope; implementation remains subject to validation.
