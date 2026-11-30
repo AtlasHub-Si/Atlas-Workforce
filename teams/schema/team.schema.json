@@ -56,7 +56,7 @@
           "title": { "type": "string", "minLength": 2, "maxLength": 160 },
           "agentRef": {
             "type": "string",
-            "pattern": "^(academic|design|engineering|finance|game-development|gis|healthcare|marketing|paid-media|product|project-management|research|sales|security|spatial-computing|specialized|support|testing)/[a-z0-9-]+\.md$"
+            "pattern": "^(academic|design|engineering|finance|game-development|gis|healthcare|marketing|paid-media|product|project-management|research|sales|security|spatial-computing|specialized|support|testing)/[a-z0-9-]+\\.md$"
           },
           "owns": {
             "type": "array",
@@ -75,7 +75,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^(packages|teams)/[a-z0-9-]+/.+/SKILL\.md$"
+              "pattern": "^(packages|teams)/[a-z0-9-]+/.+/SKILL\\.md$"
             }
           }
         }
