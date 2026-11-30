@@ -1,4 +1,4 @@
-import Ajv from "ajv";
+import Ajv2020 from "ajv/dist/2020.js";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,7 @@ const repoRoot = path.resolve(webRoot, "..");
 const teamsRoot = path.join(repoRoot, "teams");
 const schemaPath = path.join(teamsRoot, "schema", "team.schema.json");
 const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
-const ajv = new Ajv({ allErrors: true, strict: true });
+const ajv = new Ajv2020({ allErrors: true, strict: true });
 const validate = ajv.compile(schema);
 const errors = [];
 const seenTeamIds = new Set();
