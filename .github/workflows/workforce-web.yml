@@ -1,0 +1,38 @@
+name: Atlas Workforce Directory
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Validate teams and build Workforce Directory
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+
+      - name: Validate team packages and references
+        working-directory: web
+        run: npm run validate:teams
+
+      - name: Type-check Workforce Directory
+        working-directory: web
+        run: npm run typecheck
+
+      - name: Build Workforce Directory
+        working-directory: web
+        run: npm run build
